@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SNGPL P&amp;D — Gas Supply Change Request (Oracle APEX)</title>
+  <style>
+    :root {
+      --apex-navy: #0f2942;
+      --apex-blue: #0572ce;
+      --apex-bg: #f3f5f8;
+      --apex-card: #ffffff;
+      --apex-border: #dce2ea;
+      --apex-text: #1c2430;
+      --apex-muted: #5c6b7a;
+      --green: #16803c;
+      --green-bg: #e7f6ec;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --blue-bg: #e0f2fe;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--apex-bg); color: var(--apex-text); }
+    header {
+      background: linear-gradient(135deg, #0b1f33 0%, #143a5e 100%);
+      color: #fff; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      background: #0572ce; color: #fff; font-weight: 700; padding: 6px 10px;
+      border-radius: 6px; font-size: 13px; letter-spacing: 0.5px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 600; }
+    .brand small { display: block; font-size: 12px; color: #b7cbe0; }
+    .user-pill { background: rgba(255,255,255,0.12); padding: 6px 12px; border-radius: 20px; font-size: 13px; }
+    main { max-width: 1280px; margin: 20px auto; padding: 0 20px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi-card {
+      background: var(--apex-card); border: 1px solid var(--apex-border); border-radius: 8px;
+      padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); cursor: pointer; transition: transform 0.15s;
+    }
+    .kpi-card:hover { transform: translateY(-2px); border-color: var(--apex-blue); }
+    .kpi-label { font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--apex-muted); }
+    .kpi-val { font-size: 28px; font-weight: 700; margin: 6px 0 2px; }
+    .kpi-sub { font-size: 12px; color: var(--apex-muted); }
+
+    .toolbar {
+      background: var(--apex-card); border: 1px solid var(--apex-border); border-radius: 8px;
+      padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input, select, textarea {
+      padding: 7px 10px; border: 1px solid var(--apex-border); border-radius: 6px; font-size: 13px;
+      background: #fff; color: var(--apex-text);
+    }
+    button {
+      border: none; border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-primary { background: var(--apex-blue); color: #fff; }
+    .btn-approve { background: var(--green); color: #fff; padding: 5px 10px; font-size: 12px; }
+    .btn-reject { background: var(--red); color: #fff; padding: 5px 10px; font-size: 12px; }
+    .btn-ghost { background: #eef2f6; color: var(--apex-text); padding: 5px 10px; font-size: 12px; }
+
+    .card {
+      background: var(--apex-card); border: 1px solid var(--apex-border); border-radius: 8px;
+      overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-header {
+      padding: 12px 16px; border-bottom: 1px solid var(--apex-border); display: flex;
+      justify-content: space-between; align-items: center; background: #fafbfd;
+    }
+    .card-header h2 { margin: 0; font-size: 15px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 10px 12px; background: #f8fafc; border-bottom: 1px solid var(--apex-border); color: var(--apex-muted); font-weight: 600; }
+    td { padding: 10px 12px; border-bottom: 1px solid #eef2f6; vertical-align: middle; }
+    tr:hover td { background: #f9fbff; }
+
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .status-PENDING { background: var(--amber-bg); color: var(--amber); }
+    .status-UNDER_REVIEW { background: var(--blue-bg); color: #0369a1; }
+    .status-APPROVED { background: var(--green-bg); color: var(--green); }
+    .status-REJECTED { background: var(--red-bg); color: var(--red); }
+    .prio-URGENT { color: #b91c1c; font-weight: 700; }
+    .prio-HIGH { color: #d97706; font-weight: 700; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 10px; width: 92%; max-width: 540px; padding: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 16px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-full { grid-column: 1 / -1; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--apex-muted); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .audit-item { padding: 8px 10px; border-left: 3px solid var(--apex-blue); background: #f8fafc; margin-bottom: 8px; border-radius: 4px; font-size: 12px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f2942; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; display: none; z-index: 200;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">SNGPL APEX</div>
+      <div>
+        <h1>Gas Supply Change Request</h1>
+        <small>SNGPL P&amp;D Application • Optimized Dashboard &amp; Approval Workflow</small>
+      </div>
+    </div>
+    <div class="user-pill">Signed in: <strong>Sayyab Anwar</strong></div>
+  </header>
+
+  <main>
+    <div class="kpi-grid">
+      <div class="kpi-card" onclick="setStatusFilter('')">
+        <div class="kpi-label">Total Requests</div>
+        <div class="kpi-val" id="kpi-total">0</div>
+        <div class="kpi-sub">All regions</div>
+      </div>
+      <div class="kpi-card" onclick="setStatusFilter('PENDING_ALL')">
+        <div class="kpi-label">Pending &amp; Under Review</div>
+        <div class="kpi-val" id="kpi-pending" style="color:#b45309;">0</div>
+        <div class="kpi-sub" id="kpi-high">0 High/Urgent priority</div>
+      </div>
+      <div class="kpi-card" onclick="setStatusFilter('APPROVED')">
+        <div class="kpi-label">Approved</div>
+        <div class="kpi-val" id="kpi-approved" style="color:#16803c;">0</div>
+        <div class="kpi-sub">Cleared by P&amp;D</div>
+      </div>
+      <div class="kpi-card" onclick="setStatusFilter('REJECTED')">
+        <div class="kpi-label">Rejected</div>
+        <div class="kpi-val" id="kpi-rejected" style="color:#b91c1c;">0</div>
+        <div class="kpi-sub">With audit remarks</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filters">
+        <input id="searchInput" type="text" placeholder="Search request #, consumer, region..." oninput="loadRequests()" style="min-width:240px;" />
+        <select id="statusFilter" onchange="loadRequests()">
+          <option value="PENDING_ALL" selected>Pending &amp; Under Review (Fixed)</option>
+          <option value="">All Statuses</option>
+          <option value="PENDING">Pending Only</option>
+          <option value="UNDER_REVIEW">Under Review</option>
+          <option value="APPROVED">Approved</option>
+          <option value="REJECTED">Rejected</option>
+        </select>
+        <select id="regionFilter" onchange="loadRequests()">
+          <option value="">All Regions</option>
+          <option value="LHR-NORTH">LHR-NORTH</option>
+          <option value="ISB-CENTRAL">ISB-CENTRAL</option>
+          <option value="GUJ-WEST">GUJ-WEST</option>
+          <option value="MLT-SOUTH">MLT-SOUTH</option>
+          <option value="FSD-EAST">FSD-EAST</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="openNewModal()">+ New Change Request</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Interactive Report — Gas Supply Change Requests</h2>
+        <span style="font-size:12px; color:#5c6b7a;" id="rowCount">0 rows</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Request #</th>
+              <th>Consumer</th>
+              <th>Region</th>
+              <th>Load (MCF)</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Assignee</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- New Request Modal -->
+  <div class="modal-backdrop" id="newModal">
+    <div class="modal">
+      <h3>New Gas Supply Change Request</h3>
+      <div class="form-grid">
+        <div>
+          <label>Consumer ID</label>
+          <input id="fConsumerId" placeholder="e.g. SNG-LHR-99012" style="width:100%;" />
+        </div>
+        <div>
+          <label>Region</label>
+          <select id="fRegion" style="width:100%;">
+            <option value="LHR-NORTH">LHR-NORTH</option>
+            <option value="ISB-CENTRAL">ISB-CENTRAL</option>
+            <option value="GUJ-WEST">GUJ-WEST</option>
+            <option value="MLT-SOUTH">MLT-SOUTH</option>
+            <option value="FSD-EAST">FSD-EAST</option>
+          </select>
+        </div>
+        <div class="form-full">
+          <label>Consumer Name</label>
+          <input id="fConsumerName" placeholder="e.g. Lahore Steel Works" style="width:100%;" />
+        </div>
+        <div>
+          <label>Current Load (MCF)</label>
+          <input id="fCurrentLoad" type="number" value="250" style="width:100%;" />
+        </div>
+        <div>
+          <label>Requested Load (MCF)</label>
+          <input id="fRequestedLoad" type="number" value="400" style="width:100%;" />
+        </div>
+        <div>
+          <label>Supply Type</label>
+          <select id="fSupplyType" style="width:100%;">
+            <option value="INDUSTRIAL">INDUSTRIAL</option>
+            <option value="COMMERCIAL">COMMERCIAL</option>
+            <option value="DOMESTIC">DOMESTIC</option>
+          </select>
+        </div>
+        <div>
+          <label>Priority</label>
+          <select id="fPriority" style="width:100%;">
+            <option value="HIGH">HIGH</option>
+            <option value="URGENT">URGENT</option>
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="LOW">LOW</option>
+          </select>
+        </div>
+        <div class="form-full">
+          <label>Change Reason</label>
+          <textarea id="fReason" rows="2" style="width:100%;" placeholder="Reason for gas supply load change..."></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModal('newModal')">Cancel</button>
+        <button class="btn-primary" onclick="submitNewRequest()">Submit Request</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Decision / Audit Modal -->
+  <div class="modal-backdrop" id="actionModal">
+    <div class="modal">
+      <h3 id="actionTitle">Request Details</h3>
+      <div id="actionDetails" style="font-size:13px; margin-bottom:12px;"></div>
+      <div id="decisionBox" style="margin-bottom:12px;">
+        <label id="remarksLabel">Remarks</label>
+        <textarea id="actionRemarks" rows="2" style="width:100%;" placeholder="Enter approval or rejection remarks..."></textarea>
+      </div>
+      <div id="auditList"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModal('actionModal')">Close</button>
+        <button class="btn-approve" id="confirmApproveBtn" onclick="confirmDecision('approve')">Confirm Approve</button>
+        <button class="btn-reject" id="confirmRejectBtn" onclick="confirmDecision('reject')">Confirm Reject</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let currentItems = [];
+    let selectedId = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3000);
+    }
+
+    function setStatusFilter(val) {
+      document.getElementById('statusFilter').value = val;
+      loadRequests();
+    }
+
+    async function loadRequests() {
+      const q = document.getElementById('searchInput').value;
+      const status = document.getElementById('statusFilter').value;
+      const region = document.getElementById('regionFilter').value;
+      const params = new URLSearchParams({ q, status, region });
+      const res = await fetch('/api/requests?' + params.toString());
+      const data = await res.json();
+      currentItems = data.items;
+
+      document.getElementById('kpi-total').textContent = data.summary.total;
+      document.getElementById('kpi-pending').textContent = data.summary.pending;
+      document.getElementById('kpi-approved').textContent = data.summary.approved;
+      document.getElementById('kpi-rejected').textContent = data.summary.rejected;
+      document.getElementById('kpi-high').textContent = `${data.summary.high_priority_pending} High/Urgent priority`;
+      document.getElementById('rowCount').textContent = `${data.items.length} rows`;
+
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = data.items.map(r => {
+        const delta = r.requested_load_mcf - r.current_load_mcf;
+        const deltaStr = delta >= 0 ? `+${delta}` : `${delta}`;
+        const canAct = r.status === 'PENDING' || r.status === 'UNDER_REVIEW';
+        return `
+          <tr>
+            <td><strong>${r.request_no}</strong><br><small style="color:#5c6b7a">${r.supply_type}</small></td>
+            <td><strong>${r.consumer_name}</strong><br><small style="color:#5c6b7a">${r.consumer_id}</small></td>
+            <td>${r.region_code}</td>
+            <td>${r.current_load_mcf} → <strong>${r.requested_load_mcf}</strong> <small>(${deltaStr})</small></td>
+            <td class="prio-${r.priority}">${r.priority}</td>
+            <td><span class="badge status-${r.status}">${r.status}</span></td>
+            <td>${r.assigned_to || '<em>Unassigned</em>'}</td>
+            <td>
+              ${canAct ? `<button class="btn-approve" onclick="openDecision(${r.request_id}, 'approve')">Approve</button>
+                          <button class="btn-reject" onclick="openDecision(${r.request_id}, 'reject')">Reject</button>` : ''}
+              <button class="btn-ghost" onclick="openDecision(${r.request_id}, 'view')">Audit</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openNewModal() { document.getElementById('newModal').classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    async function submitNewRequest() {
+      const payload = {
+        consumer_id: document.getElementById('fConsumerId').value,
+        consumer_name: document.getElementById('fConsumerName').value,
+        region_code: document.getElementById('fRegion').value,
+        current_load_mcf: document.getElementById('fCurrentLoad').value,
+        requested_load_mcf: document.getElementById('fRequestedLoad').value,
+        supply_type: document.getElementById('fSupplyType').value,
+        priority: document.getElementById('fPriority').value,
+        change_reason: document.getElementById('fReason').value
+      };
+      const res = await fetch('/api/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+      closeModal('newModal');
+      showToast(`Created ${data.item.request_no}`);
+      loadRequests();
+    }
+
+    function openDecision(id, mode) {
+      selectedId = id;
+      const r = currentItems.find(x => x.request_id === id);
+      if (!r) return;
+      document.getElementById('actionTitle').textContent = `${r.request_no} — ${r.consumer_name}`;
+      document.getElementById('actionDetails').innerHTML = `
+        <strong>Region:</strong> ${r.region_code} | <strong>Load:</strong> ${r.current_load_mcf} → ${r.requested_load_mcf} MCF<br>
+        <strong>Reason:</strong> ${r.change_reason}
+      `;
+      const canAct = (r.status === 'PENDING' || r.status === 'UNDER_REVIEW') && mode !== 'view';
+      document.getElementById('decisionBox').style.display = canAct ? 'block' : 'none';
+      document.getElementById('confirmApproveBtn').style.display = mode === 'approve' ? 'inline-block' : 'none';
+      document.getElementById('confirmRejectBtn').style.display = mode === 'reject' ? 'inline-block' : 'none';
+      document.getElementById('actionRemarks').value = '';
+      document.getElementById('auditList').innerHTML = '<strong>Audit Trail:</strong><br>' +
+        r.audit_log.map(a => `<div class="audit-item"><strong>${a.action_type}</strong> (${a.acted_by}) — ${a.remarks}</div>`).join('');
+      document.getElementById('actionModal').classList.add('open');
+    }
+
+    async function confirmDecision(action) {
+      const remarks = document.getElementById('actionRemarks').value;
+      const res = await fetch(`/api/requests/${selectedId}/${action}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ remarks })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+      closeModal('actionModal');
+      showToast(`${data.item.request_no} marked as ${data.item.status}`);
+      loadRequests();
+    }
+
+    loadRequests();
+  </script>
+</body>
+</html>
